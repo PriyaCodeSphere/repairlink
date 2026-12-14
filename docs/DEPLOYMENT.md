@@ -1,5 +1,25 @@
 # Deploying RepairLink
 
+## Current Render sites
+
+- RepairLink: https://repairlink-o1j7.onrender.com
+- FixWorks: https://fixworks.onrender.com
+- PartsLoop: https://partsloop.onrender.com
+
+All three use branch main and build command `npm run build`. Publish directories are `dist/repairlink`, `dist/fixworks`, and `dist/partsloop`, respectively. Render's `RENDER=true` environment selects `config/production.json` automatically and enables HTTPS validation. Local builds continue to use `config/sites.json`.
+
+On each existing Render static site, add this rule in **Headers** and save:
+
+| Path | Name | Value |
+| --- | --- | --- |
+| `/*` | `Access-Control-Allow-Origin` | `*` |
+
+Render does not automatically apply the generated Netlify-style `_headers` file. Header rules for these manually created sites must be configured in the Render dashboard. No framing restriction should be added to the action bridge.
+
+A push to main should redeploy sites with auto-deploy enabled. Otherwise choose **Manual Deploy > Deploy latest commit** on each site. Run `npm run verify:deployment` after all three finish.
+
+## Other hosting destinations
+
 The three generated folders are static websites. Use three distinct HTTPS origins, for example three separate Netlify sites. This preserves the cross-origin agent consent demonstration. Avoid a single site with three subfolders.
 
 ## Prepare the production build
@@ -72,4 +92,4 @@ In a fresh browser session:
 - Check keyboard use and a mobile viewport.
 - Remove the saved model setup and close the tab after testing.
 
-Hosting access, production origins and a real-provider check are the remaining user-dependent steps. No public deployment or Devpost submission has been performed.
+The three sites have been created publicly on Render. Cross-site operation requires the public configuration build and dashboard CORS rules above. A real-provider check and Devpost submission remain.

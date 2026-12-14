@@ -1,12 +1,12 @@
 import { mkdir, readFile, writeFile, cp } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
 import path from 'node:path';
+import { resolveBuildConfig } from './build-config.mjs';
 const root = process.cwd();
 const skill = path.join(root, 'vendor/agentic-web-main/skills/agentify-website');
 const check = process.argv.includes('--check');
-const configPath = process.env.REPAIRLINK_CONFIG || 'config/sites.json';
+const { configPath, production } = resolveBuildConfig();
 const sites = JSON.parse(await readFile(configPath, 'utf8'));
-const production = process.argv.includes('--production');
 const names = {repairlink:'RepairLink',fixworks:'FixWorks',partsloop:'PartsLoop'};
 if (Object.keys(sites).sort().join(',') !== Object.keys(names).sort().join(',')) throw new Error('Configure exactly repairlink, fixworks and partsloop.');
 if (new Set(Object.values(sites)).size !== 3) throw new Error('Each site needs its own distinct origin.');

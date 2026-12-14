@@ -113,6 +113,8 @@ A real-provider end-to-end chat still needs to be checked with your own key befo
 
 ## Publish
 
+Current Render sites: [RepairLink](https://repairlink-o1j7.onrender.com), [FixWorks](https://fixworks.onrender.com), and [PartsLoop](https://partsloop.onrender.com). Render builds automatically select public origins from `config/production.json`; local builds retain loopback URLs. Configure the dashboard CORS rule in the deployment guide on all three sites.
+
 See [deployment instructions](docs/DEPLOYMENT.md). All three sites need their own HTTPS origins. Rebuild using those origins before publishing. Upload the contents of each corresponding `dist/` folder, including dot-directories and `_headers`.
 
 Do not publish the local build as the final entry: it points to loopback partner URLs. After public testing, the sites can be contributed to the challenge's agentic websites directory via a pull request, and RepairLink's public URL used in Devpost.

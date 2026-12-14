@@ -4,7 +4,8 @@ import {readFile,readdir} from 'node:fs/promises';
 import {createHash} from 'node:crypto';
 import {ActionRegistry} from '../dist/repairlink/runtime/actions.js';
 import {AgentNetwork,validateNetwork} from '../dist/repairlink/runtime/kernel.js';
-const sites=JSON.parse(await readFile('config/sites.json'));
+const {resolveBuildConfig}=await import('../scripts/build-config.mjs');
+const sites=JSON.parse(await readFile(resolveBuildConfig().configPath));
 for(const id of Object.keys(sites)){
  test(id+' network validates and exposes read-only catalog tools',async()=>{
    const manifest=JSON.parse(await readFile('dist/'+id+'/agent-manifest.json'));
