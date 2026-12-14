@@ -1,0 +1,5 @@
+{
+  "repairlink": "http://127.0.0.1:8080",
+  "fixworks": "http://localhost:8081",
+  "partsloop": "http://[::1]:8082"
+}

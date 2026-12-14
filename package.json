@@ -1,0 +1,23 @@
+{
+  "name": "repairlink",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "Three connected browser-based repair agents for the Open Agentic Web Challenge",
+  "scripts": {
+    "build": "node scripts/build.mjs",
+    "start": "node scripts/serve.mjs",
+    "dev": "node scripts/build.mjs && node scripts/serve.mjs",
+    "check": "node scripts/build.mjs --check",
+    "test": "node --test tests/*.test.mjs",
+    "test:browser": "node tests/browser.mjs",
+    "build:production": "node scripts/build.mjs --production",
+    "verify:deployment": "node scripts/verify-deployment.mjs"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "playwright-core": "1.58.0"
+  }
+}

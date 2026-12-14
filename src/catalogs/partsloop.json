@@ -1,0 +1,18 @@
+{
+  "name": "PartsLoop",
+  "kind": "parts",
+  "tagline": "The right part. A little less waste.",
+  "description": "A fictional parts supplier with explicit model compatibility and new or refurbished options.",
+  "demo": true,
+  "currency": "USD",
+  "pricingNote": "Illustrative USD prices include demo taxes and transfer to FixWorks. Stock is a fixed sample, not live inventory. No real orders.",
+  "parts": [
+    { "id": "pump-refurb", "name": "Reconditioned drain pump", "category": "drain-pump", "condition": "Refurbished", "priceCents": 3500, "stock": 4, "models": ["AquaWash W100", "AquaWash W200"], "warranty": "6-month demo parts warranty" },
+    { "id": "pump-new", "name": "New drain pump", "category": "drain-pump", "condition": "New", "priceCents": 5500, "stock": 8, "models": ["AquaWash W100", "AquaWash W200"], "warranty": "12-month demo parts warranty" },
+    { "id": "spray-refurb", "name": "Reconditioned spray arm", "category": "spray-arm", "condition": "Refurbished", "priceCents": 1800, "stock": 3, "models": ["ClearDish D10"], "warranty": "6-month demo parts warranty" },
+    { "id": "spray-new", "name": "New spray arm", "category": "spray-arm", "condition": "New", "priceCents": 3000, "stock": 5, "models": ["ClearDish D10"], "warranty": "12-month demo parts warranty" },
+    { "id": "belt-new", "name": "Replacement brush belt", "category": "brush-belt", "condition": "New", "priceCents": 1200, "stock": 12, "models": ["DustAway V5"], "warranty": "12-month demo parts warranty" },
+    { "id": "pump-x", "name": "Alternative model drain pump", "category": "drain-pump", "condition": "New", "priceCents": 2200, "stock": 0, "models": ["AquaWash X900"], "warranty": "12-month demo parts warranty" }
+  ],
+  "limits": ["No live stock", "No real parts orders", "Compatibility must match the exact listed demo model"]
+}

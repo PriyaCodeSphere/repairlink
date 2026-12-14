@@ -1,0 +1,14 @@
+node_modules/
+dist/
+artifacts/
+.npm-cache/
+.env
+.env.*
+*.log
+vendor/*
+!vendor/agentic-web-main/
+vendor/agentic-web-main/*
+!vendor/agentic-web-main/LICENSE
+!vendor/agentic-web-main/skills/
+vendor/agentic-web-main/skills/*
+!vendor/agentic-web-main/skills/agentify-website/

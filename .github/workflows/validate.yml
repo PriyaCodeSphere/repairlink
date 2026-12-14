@@ -1,0 +1,21 @@
+name: Validate RepairLink
+on:
+  push:
+    branches: [main]
+  pull_request:
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Build all three static sites
+        run: npm run build
+      - name: Check generated networks
+        run: npm run check
+      - name: Test pricing and network integration
+        run: npm test

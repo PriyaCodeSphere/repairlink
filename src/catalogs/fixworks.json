@@ -1,0 +1,19 @@
+{
+  "name": "FixWorks",
+  "kind": "repair",
+  "tagline": "Good things deserve another chapter.",
+  "description": "A fictional neighborhood workshop for washing machines, dishwashers, and vacuum cleaners.",
+  "demo": true,
+  "currency": "USD",
+  "pricingNote": "Illustrative estimates in USD, including demo taxes. Labor excludes parts. Diagnosis is required; prices are not binding quotes. No real bookings or payments.",
+  "services": [
+    { "id": "washer-drain", "appliance": "washer", "symptom": "not-draining", "title": "Washing machine drain repair", "laborCents": 6500, "partCategory": "drain-pump", "models": ["AquaWash W100", "AquaWash W200"], "duration": "60–90 minutes", "turnaround": "2–3 business days", "warranty": "90-day demo workmanship warranty" },
+    { "id": "dishwasher-spray", "appliance": "dishwasher", "symptom": "poor-cleaning", "title": "Dishwasher spray system repair", "laborCents": 5500, "partCategory": "spray-arm", "models": ["ClearDish D10"], "duration": "45–60 minutes", "turnaround": "1–2 business days", "warranty": "90-day demo workmanship warranty" },
+    { "id": "vacuum-belt", "appliance": "vacuum", "symptom": "brush-stopped", "title": "Vacuum brush belt repair", "laborCents": 3000, "partCategory": "brush-belt", "models": ["DustAway V5"], "duration": "20–30 minutes", "turnaround": "1 business day", "warranty": "90-day demo workmanship warranty" }
+  ],
+  "fulfillment": [
+    { "id": "dropoff", "label": "Workshop drop-off", "feeCents": 0, "description": "Bring the appliance to the fictional workshop." },
+    { "id": "collection", "label": "Collection & return", "feeCents": 2500, "description": "Illustrative collection and return within the demo neighborhood." }
+  ],
+  "limits": ["No remote diagnosis", "No live appointment availability", "No real repair orders", "No electrical or disassembly instructions"]
+}

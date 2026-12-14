@@ -1,0 +1,28 @@
+let started;
+export function startAssistant() {
+  if(started) return started;
+  started = (async()=>{
+    const status = document.querySelector('#assistant-status');
+    try {
+      const {boot} = await import('./runtime/index.js');
+      const siteBase = new URL('./',import.meta.url).href;
+      const {engine} = await boot('#agent-app',{originUrl:siteBase,sandboxWorkerUrl:new URL('runtime/sandbox-worker.js',siteBase).href});
+      status.textContent = 'Live mode uses your chosen AI provider. Configure it in AI model settings below.';
+      const originalConsent = engine.onConsent;
+      engine.onConsent = async info => {
+        const answer = originalConsent(info);
+        const title = document.querySelector('#ns-msgs .ns-consent:last-child .ns-consent-title');
+        if(title){ title.tabIndex=-1; title.focus(); }
+        const decision = await answer;
+        document.querySelector('#ns-input')?.focus();
+        return decision;
+      };
+      return engine;
+    }catch(error){
+      status.textContent = 'The live assistant could not load. The guided demo and catalogs still work. Reload to retry.';
+      console.error('Assistant startup failed',error);
+      return null;
+    }
+  })();
+  return started;
+}
