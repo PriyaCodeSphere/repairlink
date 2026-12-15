@@ -28,3 +28,12 @@ test('vendored browser runtime is copied byte-for-byte into all sites',async()=>
  const hash=b=>createHash('sha256').update(b).digest('hex');
  for(const file of await files(root)){const original=hash(await readFile(root+'/'+file));for(const id of Object.keys(sites))assert.equal(hash(await readFile('dist/'+id+'/runtime/'+file)),original,id+'/'+file);}
 });
+
+test('RepairLink publishes an internal comparison agent with the partner capabilities',async()=>{
+ const net=JSON.parse(await readFile('dist/repairlink/repairlink_network.network.json'));
+ const front=net.tools.find(a=>a.name==='repairlink_assistant');
+ const specialist=net.tools.find(a=>a.name==='repair_comparison');
+ assert.ok(front.tools.includes(specialist.name));
+ assert.deepEqual(specialist.tools,['website_get_site_state',sites.fixworks+'/fixworks_network',sites.partsloop+'/partsloop_network']);
+ assert.ok(!specialist.tools.includes(front.name),'Internal delegation is acyclic');
+});

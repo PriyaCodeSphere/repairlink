@@ -8,6 +8,15 @@ export function startAssistant() {
       const siteBase = new URL('./',import.meta.url).href;
       const {engine} = await boot('#agent-app',{originUrl:siteBase,sandboxWorkerUrl:new URL('runtime/sandbox-worker.js',siteBase).href});
       status.textContent = 'Live mode uses your chosen AI provider. Configure it in AI model settings below.';
+      engine.trace.addEventListener('event', ({detail}) => {
+        if (detail.kind === 'composition_skip') {
+          status.textContent = 'A repeated network was blocked to prevent a composition cycle. A complete estimate may be unavailable.';
+        } else if (detail.kind === 'composition_limit') {
+          status.textContent = 'Execution stopped at a safety limit: ' + detail.reason + '. A complete estimate may be unavailable.';
+        } else if (detail.status === 'error') {
+          status.textContent = 'An agent operation failed. Check the conversation and agent activity before relying on an estimate.';
+        }
+      });
       const originalConsent = engine.onConsent;
       engine.onConsent = async info => {
         const answer = originalConsent(info);

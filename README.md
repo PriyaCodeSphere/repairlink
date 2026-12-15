@@ -39,7 +39,7 @@ Choose **Live AI** to load the unmodified challenge browser runtime. Configure y
 
 Try: “Compare repair options for an AquaWash W100 that is not draining, under $150 including collection.”
 
-The coordinator reads its own site information, then asks the FixWorks and PartsLoop agents. Each remote agent runs in your browser using your provider, model and key. The partner's hidden action bridge reads only that partner's catalog. It cannot access RepairLink's form or another visitor's state.
+The coordinator reads its own site information, then delegates to its internal `repair_comparison` agent. That agent asks FixWorks and PartsLoop and compares their results. Each remote agent runs in your browser using your provider, model and key. The partner's hidden action bridge reads only that partner's catalog. It cannot access RepairLink's form or another visitor's state.
 
 A consent card appears before contact with each partner. Check the short request and choose Allow or Decline. **Always allow** covers that host until reload. The instructions ask agents to keep requests short and omit personal details, but the runtime does not enforce those content restrictions.
 
@@ -99,12 +99,14 @@ npm install --cache .npm-cache
 npm start
 # In another terminal, with Google Chrome installed:
 npm run test:browser
+npm run test:conformance
 ```
 
 For Microsoft Edge instead of Chrome:
 ```powershell
 $env:BROWSER_CHANNEL = 'msedge'
 npm run test:browser
+npm run test:conformance
 ```
 
 The browser test uses Playwright Core and an installed browser. It tests guided consent, comparison, budget boundaries, downloads, no-match, partner failure, responsive layout, partner catalogs, and real runtime delegation through cross-origin action bridges. Only the LLM boundary is scripted, so it uses no paid credentials. Screenshots and runtime evidence are saved in `artifacts/`.
@@ -132,3 +134,5 @@ Do not publish the local build as the final entry: it points to loopback partner
 ## License and attribution
 
 Apache-2.0; see [LICENSE](LICENSE). The upstream runtime and build tools retain their notices and license. Source: https://github.com/cognizant-ai-labs/agentic-web, downloaded December 14, 2026. Runtime provenance is documented in each site's `runtime/README.md`.
+
+See [interoperability evidence](docs/INTEROPERABILITY.md) for the tested scope and remaining real-provider verification.

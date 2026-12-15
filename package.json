@@ -12,7 +12,8 @@
     "test": "node --test tests/*.test.mjs",
     "test:browser": "node tests/browser.mjs",
     "build:production": "node scripts/build.mjs --production",
-    "verify:deployment": "node scripts/verify-deployment.mjs"
+    "verify:deployment": "node scripts/verify-deployment.mjs",
+    "test:conformance": "node tests/conformance.mjs"
   },
   "engines": {
     "node": ">=22"

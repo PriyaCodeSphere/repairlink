@@ -1,38 +1,41 @@
 import {chromium} from 'playwright-core';
 import assert from 'node:assert/strict';
-import {mkdir,writeFile} from 'node:fs/promises';
-await mkdir('artifacts',{recursive:true});
+import {mkdir,writeFile,readFile} from 'node:fs/promises';
+const production=process.env.REPAIRLINK_TEST_PRODUCTION==='true';
+const sites=JSON.parse(await readFile(production?'config/production.json':'config/sites.json'));
+const output=production?'artifacts/production':'artifacts';
+await mkdir(output,{recursive:true});
 const browser=await chromium.launch({channel:process.env.BROWSER_CHANNEL||'chrome',headless:true});
 const context=await browser.newContext({viewport:{width:1440,height:1050},acceptDownloads:true});
 const page=await context.newPage();const errors=[];page.on('pageerror',e=>errors.push(e.message));
-const partnerRequests=[];page.on('request',r=>{if(/localhost:8081|\[::1\]:8082/.test(r.url()))partnerRequests.push(r);});
+const partnerRequests=[];page.on('request',r=>{if([sites.fixworks,sites.partsloop].includes(new URL(r.url()).origin))partnerRequests.push(r);});
 try{
- await page.goto('http://127.0.0.1:8080');
+ await page.goto(sites.repairlink);
  await page.locator('.appliance-choice').first().waitFor();
  assert.equal(partnerRequests.length,0,'No partner requests before consent');
- await page.screenshot({path:'artifacts/repairlink-desktop.png',fullPage:true});
+ await page.screenshot({path:output+'/repairlink-desktop.png',fullPage:true});
  await page.click('#compare');assert.equal(partnerRequests.length,0,'Unapproved comparison sends nothing');
  await page.check('#catalog-consent');await page.click('#compare');
  await page.waitForFunction(()=>document.querySelectorAll('.result-card').length===2);
  assert.match(await page.locator('#results').innerText(),/\$125.00/);
  assert.match(await page.locator('#results').innerText(),/\$145.00/);
  assert.equal(partnerRequests.filter(r=>r.url().endsWith('/catalog.json')).length,2);
- const dlPromise=page.waitForEvent('download');await page.locator('.result-card button').first().click();const dl=await dlPromise;await dl.saveAs('artifacts/'+dl.suggestedFilename());
- await page.screenshot({path:'artifacts/repairlink-results.png',fullPage:true});
+ const dlPromise=page.waitForEvent('download');await page.locator('.result-card button').first().click();const dl=await dlPromise;await dl.saveAs(output+'/'+dl.suggestedFilename());
+ await page.screenshot({path:output+'/repairlink-results.png',fullPage:true});
  await page.fill('#budget','100');await page.locator('#budget').blur();
  assert.equal(await page.locator('#results-section').isVisible(),false,'Old results invalidated');
  await page.click('#compare');await page.waitForFunction(()=>document.querySelectorAll('.budget-fail').length===2);
  await page.getByRole('button',{name:'Vacuum cleaner',exact:true}).click();await page.selectOption('#condition','Refurbished');await page.click('#compare');await page.locator('.empty-state').waitFor();assert.match(await page.locator('.empty-state').innerText(),/No in-stock/);
  await page.getByRole('button',{name:'Washing machine',exact:true}).click();await page.selectOption('#condition','any');
- await page.route('http://localhost:8081/catalog.json',route=>route.abort());await page.click('#compare');await page.waitForFunction(()=>document.querySelector('#results-count').textContent==='NO COMPLETE ESTIMATE');assert.match(await page.locator('#results-summary').innerText(),/could not be read/);await page.unroute('http://localhost:8081/catalog.json');
- await page.setViewportSize({width:390,height:844});await page.goto('http://127.0.0.1:8080');await page.locator('.appliance-choice').first().waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile page must not overflow horizontally');await page.screenshot({path:'artifacts/repairlink-mobile.png',fullPage:true});
+ await page.route(sites.fixworks+'/catalog.json',route=>route.abort());await page.click('#compare');await page.waitForFunction(()=>document.querySelector('#results-count').textContent==='NO COMPLETE ESTIMATE');assert.match(await page.locator('#results-summary').innerText(),/could not be read/);await page.unroute(sites.fixworks+'/catalog.json');
+ await page.setViewportSize({width:390,height:844});await page.goto(sites.repairlink);await page.locator('.appliance-choice').first().waitFor();assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth),'Mobile page must not overflow horizontally');await page.screenshot({path:output+'/repairlink-mobile.png',fullPage:true});
  await page.setViewportSize({width:1440,height:1050});
- for(const [url,name] of [['http://localhost:8081','FixWorks'],['http://[::1]:8082','PartsLoop']]){
-   await page.goto(url);await page.locator('.catalog-item').first().waitFor();assert.match(await page.title(),new RegExp(name));await page.screenshot({path:'artifacts/'+name.toLowerCase()+'.png',fullPage:true});
+ for(const [url,name] of [[sites.fixworks,'FixWorks'],[sites.partsloop,'PartsLoop']]){
+   await page.goto(url);await page.locator('.catalog-item').first().waitFor();assert.match(await page.title(),new RegExp(name));await page.screenshot({path:output+'/'+name.toLowerCase()+'.png',fullPage:true});
  }
- await page.goto('http://127.0.0.1:8080');await page.click('#live-mode');await page.waitForFunction(()=>window.__nsweb?.engine?.top);
+ await page.goto(sites.repairlink);await page.click('#live-mode');await page.waitForFunction(()=>window.__nsweb?.engine?.top);
  assert.match(await page.locator('#assistant-status').innerText(),/chosen AI provider/);
- await page.screenshot({path:'artifacts/repairlink-assistant.png',fullPage:true});
+ await page.screenshot({path:output+'/repairlink-assistant.png',fullPage:true});
  // Script only the model boundary. Real runtime, consent UI, cross-origin fetches,
  // partner compilation and hidden action bridges all remain in use.
  const scriptedTurn = async()=>{
@@ -50,17 +53,18 @@ try{
  await page.evaluate(scriptedTurn);
  await page.getByRole('button',{name:'Allow',exact:true}).waitFor({timeout:20000});
  assert.equal(partnerRequests.length,beforeLive,'No live partner contact before consent');
- await page.screenshot({path:'artifacts/repairlink-consent.png',fullPage:true});
+ await page.screenshot({path:output+'/repairlink-consent.png',fullPage:true});
  await page.getByRole('button',{name:'Allow',exact:true}).click();
  await page.getByRole('button',{name:'Allow',exact:true}).waitFor({timeout:20000});
  await page.getByRole('button',{name:'Allow',exact:true}).click();
  await page.waitForFunction(()=>window.testDone,{},{timeout:30000});
  const live=await page.evaluate(()=>({result:window.testResult,error:window.testError,trace:window.__nsweb.engine.trace.events}));
+ assert.match(JSON.stringify(live.trace),/repair_comparison/,'Internal comparison agent must execute');
  assert.equal(live.error,undefined);const raw=JSON.stringify(live.result);assert.match(raw,/pump-refurb/);assert.match(raw,/washer-drain/);
  for(const r of partnerRequests){assert.equal(r.headers().authorization,undefined,'No API key sent to partner');}
- await writeFile('artifacts/runtime-integration.json',JSON.stringify(live,null,2));
+ await writeFile(output+'/runtime-integration.json',JSON.stringify(live,null,2));
  // A fresh tab session must also honor refusal, without fetching either partner.
- await page.goto('http://127.0.0.1:8080');await page.click('#live-mode');await page.waitForFunction(()=>window.__nsweb?.engine?.top);
+ await page.goto(sites.repairlink);await page.click('#live-mode');await page.waitForFunction(()=>window.__nsweb?.engine?.top);
  const beforeDecline=partnerRequests.length;
  await page.evaluate(scriptedTurn);
  await page.getByRole('button',{name:'Decline',exact:true}).click();
