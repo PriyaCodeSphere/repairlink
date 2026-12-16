@@ -41,7 +41,15 @@ Remove-Item Env:REPAIRLINK_TEST_URL
 
 Fault injection never changes the deployed files. Tests require Playwright Core and installed Chrome (or `BROWSER_CHANNEL=msedge`).
 
-## Remaining evidence
+## Manual live testing and grounding regression (December 15, 2026)
+
+The user reported testing Azure OpenAI deployment `gpt-4.1`. Screenshots showed the expected $125/$145 combined estimates with both partners approved, no invented estimate when both were declined, and correct workshop-only costs when PartsLoop was declined. The reverse partial-consent case failed: the response invented IDs P1001/P1002 and prices absent from the live PartsLoop catalog. No trace was collected because attaching it crashed the user's editor; the exact model stage responsible remains unknown.
+
+The application now uses the runtime's runner hook to require registered partner catalog reads after consent and render final catalog facts from validated action receipts. Evidence is scoped to the current invocation budget object and never inherited from a previous turn. The regression suite injects the false IDs/prices at every model final-answer boundary while declining FixWorks and approving PartsLoop. It requires the real $35/$55 parts, no workshop requests, no invented prices, and no unverified presentation. Evidence: `artifacts/grounding-regression.json`. Unit coverage also checks malformed catalogs, exact-model boundaries, budget arithmetic and isolation across turns.
+
+A fresh real-provider run of this fix is still required. The application hook protects these three sites' mounted assistants; a third-party caller running the published networks in its own runtime does not automatically inherit this hook.
+
+## Remaining verification
 
 These checks are not full specification certification. A real-provider run with the published default and a visitor-selected configuration remains necessary. Real model behavior, provider compatibility and billing are not validated by scripted responses. Additional private-context and hostile-router scenarios are outside this suite's current coverage. The runtime's query deadline and all possible malformed-network variants are not exhaustively tested.
 

@@ -67,7 +67,7 @@ Each site publishes:
 
 Each agent has one website action: `get_site_state`, effect **read**, wrapping `readState()` in `src/shared/site-actions.js`. RepairLink additionally has two remote network tools. The bridge shares the same public catalog only with the three configured origins. To support another site's visitors, add their exact origin to the bridge caller list in the build script and rebuild; outbound peer permission is separate.
 
-Live responses are grounded in tool results. Fault matching is an estimate scenario, never a diagnosis. Agents decline unsupported real-world transactions.
+Live catalog answers use an application-owned runner hook in `src/shared/grounding.js`; the vendored runtime remains unchanged. After normal partner consent and policy checks, the hook requires a registered catalog read. The UI renders exact-model parts, stock, workshop fees and integer-cent totals from successful receipts in that request. Model-written prices, streamed prose and generated widgets cannot replace those displayed facts. A declined or unreadable partner leaves its costs unconfirmed. Exact model names must appear in each request; ambiguous requests ask for a model instead of inferring one from old history. Listed services are catalog scenarios, never a diagnosis. No real-world transactions are supported.
 
 ## Project layout
 

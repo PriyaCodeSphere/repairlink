@@ -73,6 +73,31 @@ try{
  assert.equal(partnerRequests.length,beforeDecline,'Declined partners are never contacted');
  const declined=await page.evaluate(()=>JSON.stringify(window.testResult));
  assert.match(declined,/declined/i);
+ // Reproduce the reported failure: workshop refused, supplier allowed, and the
+ // model invents P1001/$159.99 at every final-answer boundary.
+ await page.evaluate(async()=>{
+   const {LlmClient}=await import('./runtime/llm.js');
+   const original=LlmClient.prototype.chat;
+   LlmClient.prototype.chat=async function(args){
+     const result=await original.call(this,args);
+     if(!result.toolCalls.length) result.content='P1001 new drain pump $159.99, P1002 refurbished $99.99, P1015 drain hose $49.99';
+     return result;
+   };
+   window.testDone=false;
+   window.__nsweb.engine.runTurn('Compare AquaWash W100 not draining with collection under $150.').then(result=>{window.testResult=result;window.testDone=true;});
+ });
+ const beforePartial=partnerRequests.length;
+ await page.getByRole('button',{name:'Decline',exact:true}).click();
+ await page.getByRole('button',{name:'Allow',exact:true}).click();
+ await page.waitForFunction(()=>window.testDone,{},{timeout:30000});
+ const partial=await page.evaluate(()=>window.testResult);
+ assert.match(partial.text,/pump-refurb.*\$35\.00/);
+ assert.match(partial.text,/pump-new.*\$55\.00/);
+ assert.doesNotMatch(partial.text,/P1001|P1002|P1015|159\.99|99\.99|49\.99|\$125|\$145/);
+ assert.match(partial.text,/Labor and transport costs are unconfirmed/);
+ assert.equal(partnerRequests.slice(beforePartial).filter(r=>new URL(r.url()).origin===sites.fixworks).length,0);
+ assert.ok(!partial.presentation,'Unverified model tables must not be rendered');
+ await writeFile(output+'/grounding-regression.json',JSON.stringify({scenario:'FixWorks declined; PartsLoop allowed; injected false model prices',result:partial},null,2));
  assert.deepEqual(errors,[]);
  console.log('PASS: consent, catalog comparison, budgets, downloads, no-match, partner failure, mobile, partner pages, live runtime and cross-origin action bridges.');
 }finally{await browser.close();}
