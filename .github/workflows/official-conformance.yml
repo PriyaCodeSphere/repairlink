@@ -1,0 +1,52 @@
+name: Official challenge conformance
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - site: repairlink
+            url: https://repairlink-o1j7.onrender.com/
+          - site: fixworks
+            url: https://fixworks.onrender.com/
+          - site: partsloop
+            url: https://partsloop.onrender.com/
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          repository: cognizant-ai-labs/agentic-web
+          ref: a8c02d4c10f02b9b767ebc81dc934e7913a8758b
+          path: validator
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      - name: Run official file and browser checks
+        env:
+          SITE_URL: ${{ matrix.url }}
+        run: |
+          mkdir -p reports
+          node validator/conformance/check_site.mjs "$SITE_URL" --chrome /usr/bin/google-chrome --json > reports/result.json 2> reports/diagnostics.log
+      - name: Show result
+        if: always()
+        run: |
+          cat reports/diagnostics.log
+          cat reports/result.json
+      - name: Preserve screenshots
+        if: always()
+        run: |
+          if [ -d /tmp/stage1-page-check ]; then cp -R /tmp/stage1-page-check reports/screenshots; fi
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: official-conformance-${{ matrix.site }}
+          path: reports/
