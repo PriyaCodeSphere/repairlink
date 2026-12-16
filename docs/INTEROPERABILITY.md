@@ -2,6 +2,16 @@
 
 RepairLink publishes two LLM agents in one resolved JSON network: `repairlink_assistant` collects the request and delegates to `repair_comparison`. The latter reads site facts and calls the separately hosted FixWorks and PartsLoop networks. All website actions remain read-only. The upstream browser runtime is unchanged.
 
+## Official Stage 1 check: PASS on all three sites
+
+On December 16, 2026, the unmodified official `conformance/check_site.mjs` (version 1.0.0, upstream revision `a8c02d4c10f02b9b767ebc81dc934e7913a8758b`) returned **PASS** for the public RepairLink, FixWorks and PartsLoop sites. Both file and browser checks ran on GitHub's Ubuntu runner. [Workflow run and downloadable artifacts](https://github.com/PriyaCodeSphere/repairlink/actions/runs/49877262211).
+
+The reports are preserved in [RepairLink](evidence/official-stage1-2026-12-16/repairlink.json), [FixWorks](evidence/official-stage1-2026-12-16/fixworks.json), and [PartsLoop](evidence/official-stage1-2026-12-16/partsloop.json). Re-run the manually triggered **Official challenge conformance** workflow in GitHub Actions to repeat the checks at the pinned revision.
+
+No provider key was supplied: P2 `page.model` was explicitly skipped. P4 was informational because all actions are read-only. The scripted visits called each site's catalog action and verified that the synthetic key went only to the model router. The RepairLink visit did not exercise partner delegation (P5 reports "No partner"); our separate cross-origin browser tests and manual live tests cover that flow. Stage 1 PASS does not certify every requirement of the full MVP specification.
+
+Local Windows attempts passed the file checks using `node --use-system-ca`, but the official Chrome launcher exited before page testing. The Linux run resolved that environment limitation without changing the validator or disabling its browser sandbox.
+
 ## Repeatable checks
 
 Build and start the three local sites, then run:
@@ -47,7 +57,7 @@ The user reported testing Azure OpenAI deployment `gpt-4.1`. Screenshots showed 
 
 The application now uses the runtime's runner hook to require registered partner catalog reads after consent and render final catalog facts from validated action receipts. Evidence is scoped to the current invocation budget object and never inherited from a previous turn. The regression suite injects the false IDs/prices at every model final-answer boundary while declining FixWorks and approving PartsLoop. It requires the real $35/$55 parts, no workshop requests, no invented prices, and no unverified presentation. Evidence: `artifacts/grounding-regression.json`. Unit coverage also checks malformed catalogs, exact-model boundaries, budget arithmetic and isolation across turns.
 
-A fresh real-provider run of this fix is still required. The application hook protects these three sites' mounted assistants; a third-party caller running the published networks in its own runtime does not automatically inherit this hook.
+The user subsequently repeated the parts-only scenario with the Azure OpenAI setup and supplied a screenshot showing `pump-refurb` at $35 with stock 4 and `pump-new` at $55 with stock 8, with workshop costs and full totals correctly unconfirmed. This is manual screenshot evidence, not a captured network trace. The application hook protects these three sites' mounted assistants; a third-party caller running the published networks in its own runtime does not automatically inherit this hook.
 
 ## Remaining verification
 

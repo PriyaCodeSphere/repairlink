@@ -135,4 +135,4 @@ Do not publish the local build as the final entry: it points to loopback partner
 
 Apache-2.0; see [LICENSE](LICENSE). The upstream runtime and build tools retain their notices and license. Source: https://github.com/cognizant-ai-labs/agentic-web, downloaded December 14, 2026. Runtime provenance is documented in each site's `runtime/README.md`.
 
-See [interoperability evidence](docs/INTEROPERABILITY.md) for the tested scope and remaining real-provider verification.
+The official challenge Stage 1 validator passed all three public sites on December 16, 2026, including its scripted browser checks. The optional real-model probe was skipped. See [interoperability evidence and saved reports](docs/INTEROPERABILITY.md) for scope, manual Azure OpenAI testing, and remaining verification. The **Official challenge conformance** GitHub Actions workflow can repeat the pinned official check on Linux.
